@@ -1,10 +1,8 @@
 package dev.brahmkshatriya.echo.extension
 
-import dev.brahmkshatriya.echo.common.models.Lyrics
-import dev.brahmkshatriya.echo.common.models.Track
-import dev.brahmkshatriya.echo.common.settings.Setting
-import dev.brahmkshatriya.echo.common.settings.SettingTextInput
-import dev.brahmkshatriya.echo.common.settings.Settings
+import dev.brahmkshatriya.echo.models.Lyrics
+import io.ktor.client.HttpClient
+import dev.brahmkshatriya.echo.models.Track
 
 /**
  * LunaBeat publishes a static TTML catalogue (songs.json + per-song files) on GitHub Pages.
@@ -14,7 +12,7 @@ internal class LunaBeatSource : LyricsSource {
 
     private val throttle = Throttle(200)
 
-    override suspend fun search(track: Track, settings: Settings?): List<Lyrics> {
+    override suspend fun search(http: HttpClient, track: Track, settings: LyricsSettings?): List<Lyrics> {
         val query = track.query()
         if (query.title.isBlank()) return emptyList()
         val base = baseUrl(settings)
@@ -38,24 +36,24 @@ internal class LunaBeatSource : LyricsSource {
                     id = "lunabeat:${song.id}",
                     title = song.title,
                     subtitle = song.artists.joinToString(", ") + " • LunaBeat",
-                    lyrics = null,
+                    content = null,
                     extras = mapOf("path" to song.path, "base" to base),
                 )
             }
             .toList()
     }
 
-    override suspend fun load(lyrics: Lyrics, settings: Settings?): Lyrics {
+    override suspend fun load(http: HttpClient, lyrics: Lyrics, settings: LyricsSettings?): Lyrics {
         val path = lyrics.extras["path"] ?: throw LyricsException("LunaBeat candidate is missing its file path")
         val base = lyrics.extras["base"] ?: baseUrl(settings)
         throttle.await()
-        val ttml = Http.get(base + path)
+        val ttml = Http.get(http, base + path)
         val lines = Ttml.parse(ttml)
         if (lines.isEmpty()) throw LyricsException("LunaBeat TTML could not be parsed")
-        return lyrics.copy(lyrics = timed(lines, wordLevel = lines.any { it.words.size > 1 }))
+        return lyrics.copy(content = timed(lines, wordLevel = lines.any { it.words.size > 1 }))
     }
 
-    private fun baseUrl(settings: Settings?): String {
+    private fun baseUrl(settings: LyricsSettings?): String {
         val override = settings?.getString(KEY_ENDPOINT)?.trim().orEmpty()
         val base = override.ifEmpty { BASE_URL }
         return base.trimEnd('/') + "/"
@@ -65,7 +63,7 @@ internal class LunaBeatSource : LyricsSource {
         val cached = cache
         if (cached != null && cached.first == base) return cached.second
         throttle.await()
-        val body = runCatching { Http.get(base + "api/v1/songs.json") }.getOrNull() ?: return null
+        val body = runCatching { Http.get(http, base + "api/v1/songs.json") }.getOrNull() ?: return null
         val songs = runCatching {
             Http.json(body).obj()?.arr("songs").objects().mapNotNull { item ->
                 val id = item.str("id") ?: return@mapNotNull null
@@ -88,16 +86,6 @@ internal class LunaBeatSource : LyricsSource {
         const val KEY_ENDPOINT = "endpoint"
         private const val BASE_URL = "https://2755337087.github.io/ttml-hub/"
 
-        @Volatile
         private var cache: Pair<String, List<Song>>? = null
-
-        fun settings(): List<Setting> = listOf(
-            SettingTextInput(
-                title = "Catalogue base URL",
-                key = KEY_ENDPOINT,
-                summary = "Leave blank for the public LunaBeat hub.",
-                defaultValue = "",
-            ),
-        )
     }
 }
