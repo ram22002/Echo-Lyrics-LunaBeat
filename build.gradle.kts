@@ -4,8 +4,8 @@ plugins {
 
 echoExtensionRepo {
     packageId = "dev.brahmkshatriya.echo.extension.echo_lyrics_lunabeat"
-    version = "1.1.0"
-    versionCode = 1
+    version = "1.1.1"
+    versionCode = 2
     minEchoVersion = "0.1.0"
     author("ram22002", "https://github.com/ram22002")
     repoUrl = "https://github.com/ram22002/Echo-Lyrics-LunaBeat"
@@ -14,6 +14,7 @@ echoExtensionRepo {
     extension("echo_lyrics_lunabeat") {
         name = "LunaBeat"
         description = "LunaBeat TTML hub: a static, revisioned TTML catalogue."
+        icon = "icon.png"
         tags("lyrics")
 
         permissions {

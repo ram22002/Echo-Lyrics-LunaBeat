@@ -35,7 +35,7 @@ internal class LunaBeatSource : LyricsSource {
                 Lyrics(
                     id = "lunabeat:${song.id}",
                     title = song.title,
-                    subtitle = song.artists.joinToString(", ") + " • LunaBeat",
+                    subtitle = song.artists.joinToString(", ") + " • Word-synced",
                     content = null,
                     extras = mapOf("path" to song.path, "base" to base),
                 )

@@ -13,7 +13,7 @@ class ExtensionTest {
         id = "echo_lyrics_lunabeat"
         packageId = "dev.brahmkshatriya.echo.extension.echo_lyrics_lunabeat"
         name = "LunaBeat"
-        version = "1.1.0"
+        version = "1.1.1"
         permissions { http("2755337087.github.io") }
     }
 
