@@ -17,8 +17,8 @@ val echo_lyrics_lunabeat = extension {
     )
     val lyricsSettings = LyricsSettings(
         strings = mapOf(LunaBeatSource.KEY_ENDPOINT to { endpoint.value }),
-        booleans = mapOf(),
-        ints = mapOf(),
+        booleans = emptyMap(),
+        ints = emptyMap(),
     )
     val source: LyricsSource = LunaBeatSource()
 
