@@ -16,7 +16,7 @@ internal class LunaBeatSource : LyricsSource {
         val query = track.query()
         if (query.title.isBlank()) return emptyList()
         val base = baseUrl(settings)
-        val catalogue = index(base) ?: return emptyList()
+        val catalogue = index(http, base) ?: return emptyList()
         val normalizedTitle = normalize(track.title)
         val normalizedArtist = normalize(query.artist)
 
@@ -59,7 +59,7 @@ internal class LunaBeatSource : LyricsSource {
         return base.trimEnd('/') + "/"
     }
 
-    private suspend fun index(base: String): List<Song>? {
+    private suspend fun index(http: HttpClient, base: String): List<Song>? {
         val cached = cache
         if (cached != null && cached.first == base) return cached.second
         throttle.await()
